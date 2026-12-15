@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE module SYSTEM "module.dtd">
+<module>
+  <name>publish-by-locale</name>
+  <displayName>Publish by Locale</displayName>
+  <description>Publish the translations of a page or content item one language at a time.</description>
+  <version>0.2.0-SNAPSHOT</version>
+  <dependencies>
+    <dependency>
+      <name>core</name>
+      <version>6.4/*</version>
+    </dependency>
+  </dependencies>
+</module>

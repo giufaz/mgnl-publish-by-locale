@@ -1,0 +1,15 @@
+# Content item of the demo: translatable texts, a shared code, and a translatable address (a child node per language)
+datasource:
+  workspace: pblitems
+
+model:
+  nodeType: pbld:item
+  properties:
+    - name: title
+      label: Title
+      i18n: true
+    - name: text
+      label: Text
+      i18n: true
+    - name: code
+      label: Product code (shared by every language)

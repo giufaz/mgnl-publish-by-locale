@@ -1,0 +1,23 @@
+# Magnolia Community Edition, author + public in one Tomcat, for the integration tests. Started by ../run.sh.
+name: pbl-it
+services:
+  magnolia:
+    build:
+      context: ./image
+      args:
+        MGNL_VERSION: ${MGNL_VERSION:-6.4.12}
+    image: pbl-it/magnolia-ce:${MGNL_VERSION:-6.4.12}
+    container_name: mgnl-pbl-it
+    user: "${IT_UID:-1000}:${IT_GID:-1000}"
+    ports:
+      - "${MGNL_PORT:-8064}:8080"
+    entrypoint: ["/pblenv/entrypoint.sh"]
+    command: ["catalina.sh", "run"]
+    environment:
+      MGNL_SUPERUSER_PASSWORD: ${MGNL_SUPERUSER_PASSWORD:-superuser}
+      JAVA_XMX: ${JAVA_XMX:-3g}
+    volumes:
+      - ${IT_DATA_DIR}:/data
+      - ${IT_ENV_DIR}:/pblenv:ro
+    mem_limit: 5g
+    stop_grace_period: 120s

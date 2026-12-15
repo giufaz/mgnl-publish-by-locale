@@ -1,0 +1,3 @@
+# Test driver only: POST a Groovy script as text/plain to /.rest/pbl-demo/groovy
+class: info.magnolia.rest.registry.ConfiguredEndpointDefinition
+implementationClass: com.giufaz.magnolia.localepublishing.demo.GroovyScriptEndpoint

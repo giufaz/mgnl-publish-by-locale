@@ -1,0 +1,11 @@
+# Demo site (CE has no multisite): en (default), fr, de, de_CH, it; suffixes in Magnolia's default form (title_de_CH)
+i18n:
+  class: info.magnolia.cms.i18n.DefaultI18nContentSupport
+  enabled: true
+  fallbackLocale: en
+  locales:
+    en: {language: en, enabled: true}
+    fr: {language: fr, enabled: true}
+    de: {language: de, enabled: true}
+    de_CH: {language: de, country: CH, enabled: true}
+    it: {language: it, enabled: true}

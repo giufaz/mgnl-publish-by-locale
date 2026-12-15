@@ -1,0 +1,11 @@
+# Page template with one area
+title: Basic page (publish by locale demo)
+renderType: freemarker
+templateScript: /publish-by-locale-demo/templates/pages/basic.ftl
+dialog: publish-by-locale-demo:pageProperties
+areas:
+  main:
+    title: Main
+    availableComponents:
+      text:
+        id: publish-by-locale-demo:components/text

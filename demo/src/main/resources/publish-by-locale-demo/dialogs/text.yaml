@@ -1,0 +1,14 @@
+label: Text
+form:
+  properties:
+    headline:
+      $type: textField
+      label: Headline
+      i18n: true
+    text:
+      $type: textField
+      label: Text
+      i18n: true
+    image:
+      $type: textField
+      label: Image (shared by every language)

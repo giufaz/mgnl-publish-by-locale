@@ -1,0 +1,5 @@
+# Text component of the demo's page template
+title: Text
+renderType: freemarker
+templateScript: /publish-by-locale-demo/templates/components/text.ftl
+dialog: publish-by-locale-demo:text

@@ -1,0 +1,4 @@
+# Content app of the demo items, generated from the content type
+!content-type:item
+name: items
+label: Items (publish by locale demo)

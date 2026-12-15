@@ -1,0 +1,12 @@
+# Delivery API v2 for the demo's pages (with area generation), anonymous: /.rest/delivery/pages/<path>, ...@nodes, query
+$type: jcrPagesDeliveryEndpoint_v2
+workspace: website
+rootPath: /
+nodeTypes:
+  - mgnl:page
+childNodeTypes:
+  - mgnl:area
+  - mgnl:component
+  - mgnl:contentNode
+depth: 3
+bypassWorkspaceAcls: true

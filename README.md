@@ -1,0 +1,11 @@
+# mgnl-publish-by-locale
+
+A Magnolia 6.4 module to publish a page or a content item one language at a time: the editor publishes the changes of the selected languages, and the other languages stay as they were published.
+
+Status: version `0.2.0-SNAPSHOT`, being assembled. The module does nothing yet.
+
+| Folder | Content |
+|---|---|
+| `module/` | The module (the released jar) |
+| `demo/` | Sample site, content app, page template and a test driver. For the tests and for trying the module locally; never released, never to be installed on a real instance |
+| `integration-tests/` | End-to-end tests on a fresh Magnolia in Docker: [integration-tests/README.md](integration-tests/README.md) |

@@ -1,0 +1,35 @@
+<!DOCTYPE module SYSTEM "module.dtd">
+<module>
+  <name>publish-by-locale-demo</name>
+  <displayName>Publish by Locale (demo)</displayName>
+  <description>Sample site, content app, page template, Delivery endpoints and test driver to try publish-by-locale. Not for production.</description>
+  <version>0.2.0-SNAPSHOT</version>
+
+  <dependencies>
+    <dependency>
+      <name>publish-by-locale</name>
+    </dependency>
+    <dependency>
+      <name>content-types</name>
+    </dependency>
+    <dependency>
+      <name>pages-app</name>
+    </dependency>
+    <dependency>
+      <name>rest-integration</name>
+    </dependency>
+    <dependency>
+      <name>pages-jcr-rest</name>
+    </dependency>
+  </dependencies>
+
+  <repositories>
+    <repository>
+      <name>magnolia</name>
+      <workspaces>
+        <workspace>pblitems</workspace>
+      </workspaces>
+      <nodeTypeFile>/mgnl-nodetypes/publish-by-locale-demo-nodetypes.cnd</nodeTypeFile>
+    </repository>
+  </repositories>
+</module>

@@ -1,0 +1,6 @@
+<'mgnl'='http://www.magnolia.info/jcr/mgnl'>
+<'pbld'='http://giufaz.com/jcr/publish-by-locale-demo/1.0'>
+
+// Demo item: extends mgnl:content, so it is versioned and published on its own; its mgnl:contentNode children travel with it
+[pbld:item] > mgnl:content
+  orderable

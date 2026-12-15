@@ -1,0 +1,13 @@
+# Delivery API v2 for the demo's content items, anonymous: /.rest/delivery/items/<path>, /.rest/delivery/items/<path>@nodes,
+# /.rest/delivery/items?<filters> (query)
+$type: jcrDeliveryEndpoint_v2
+workspace: pblitems
+rootPath: /
+nodeTypes:
+  - pbld:item
+  - mgnl:folder
+childNodeTypes:
+  - mgnl:contentNode
+  - mgnl:resource
+depth: 3
+bypassWorkspaceAcls: true
