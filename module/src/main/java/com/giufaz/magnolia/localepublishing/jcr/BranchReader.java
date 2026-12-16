@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import javax.jcr.Node;
-import javax.jcr.NodeIterator;
 import javax.jcr.Property;
 import javax.jcr.PropertyIterator;
 import javax.jcr.RepositoryException;
@@ -54,11 +53,7 @@ public class BranchReader {
             }
         }
         List<BranchNode> branches = new ArrayList<>();
-        for (NodeIterator it = node.getNodes(); it.hasNext();) {
-            Node child = it.nextNode();
-            if (!PublicationScope.includes(child)) {
-                continue;
-            }
+        for (Node child : PublicationScope.children(node)) {
             if (isLeafNode(child)) {
                 leaves.put(child.getName(), new Leaf(child.getName(), suffixes.localeOf(child.getName()), true,
                         Fingerprints.ofWholeNode(child)));

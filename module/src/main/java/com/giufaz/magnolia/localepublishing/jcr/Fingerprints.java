@@ -11,7 +11,6 @@ import java.util.TreeMap;
 
 import javax.jcr.Binary;
 import javax.jcr.Node;
-import javax.jcr.NodeIterator;
 import javax.jcr.Property;
 import javax.jcr.PropertyIterator;
 import javax.jcr.PropertyType;
@@ -56,11 +55,8 @@ final class Fingerprints {
         }
         properties.forEach((name, value) -> text.append(name).append('=').append(value).append(';'));
         text.append('|');
-        for (NodeIterator it = node.getNodes(); it.hasNext();) {
-            Node child = it.nextNode();
-            if (PublicationScope.includes(child)) {
-                text.append(child.getName()).append(deepText(child));
-            }
+        for (Node child : PublicationScope.children(node)) {
+            text.append(child.getName()).append(deepText(child));
         }
         return text.append('}').toString();
     }

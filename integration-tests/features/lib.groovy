@@ -3,11 +3,15 @@
 import javax.jcr.Node
 import info.magnolia.cms.core.version.VersionManager
 import info.magnolia.context.MgnlContext
+import info.magnolia.context.SystemContext
 import info.magnolia.jcr.util.NodeTypes
 import info.magnolia.module.ModuleRegistry
 import info.magnolia.objectfactory.Components
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.giufaz.magnolia.localepublishing.ModuleProperties
 import com.giufaz.magnolia.localepublishing.jcr.BranchReader
+import com.giufaz.magnolia.localepublishing.jcr.version.MergedVersionWriter
+import com.giufaz.magnolia.localepublishing.jcr.PublicationScope
 import com.giufaz.magnolia.localepublishing.locale.SiteLocales
 import com.giufaz.magnolia.localepublishing.merge.NodeMergerByLocale
 
@@ -94,6 +98,28 @@ def sampleItem() {
          file: [type: 'mgnl:resource', props: ['jcr:data': 'v1'.bytes, 'jcr:mimeType': 'text/plain']]]]
 }
 
+def remove(String ws, String path) {
+    def session = jcr(ws)
+    session.getNode(path).remove()
+    session.save()
+    path
+}
+
+def move(String ws, String path, String newPath) {
+    def session = jcr(ws)
+    session.move(path, newPath)
+    session.save()
+    newPath
+}
+
+// A strong reference (REFERENCE property) from a node to another one
+def reference(String ws, String path, String property, String targetPath) {
+    def session = jcr(ws)
+    session.getNode(path).setProperty(property, session.getNode(targetPath))
+    session.save()
+    path
+}
+
 // ---- reading and merging (the module)
 
 def siteLocales(String ws, String path) { Components.newInstance(SiteLocales).of(jcr(ws).getNode(path)).siteLocales() }
@@ -107,9 +133,52 @@ def branch(String ws, String path) {
 
 def addVersion(String ws, String path) { [name: Components.getComponent(VersionManager).addVersion(jcr(ws).getNode(path)).name] }
 
+def frozen(Node node, String version) { Components.getComponent(VersionManager).getVersion(node, version).unwrap().frozenNode }
+
 def versionBranch(String ws, String path, String version) {
     def node = jcr(ws).getNode(path)
-    reader(node).read(Components.getComponent(VersionManager).getVersion(node, version).unwrap().frozenNode)
+    reader(node).read(frozen(node, version))
+}
+
+def versionNames(String ws, String path) {
+    Components.getComponent(VersionManager).getAllVersions(jcr(ws).getNode(path)).collect { it.name }.findAll { it != 'jcr:rootVersion' }
+}
+
+// Children of the node, or of one of its versions, that are published with it, in their order
+def childNames(String ws, String path, String version = null) {
+    def node = jcr(ws).getNode(path)
+    PublicationScope.children(version ? frozen(node, version) : node).collect { it.name }
+}
+
+def versionState(String ws, String path, String version) {
+    def frozen = frozen(jcr(ws).getNode(path), version)
+    [state: frozen.hasProperty(ModuleProperties.STATE) ? frozen.getProperty(ModuleProperties.STATE).string : null]
+}
+
+def inVersionStore(String ws, String path) {
+    def id = jcr(ws).getNode(path).identifier
+    try { Components.getComponent(SystemContext).getJCRSession('magnolia-mgnlVersion').getNodeByIdentifier(id); [found: true] }
+    catch (javax.jcr.ItemNotFoundException e) { [found: false] }
+}
+
+// Writes the version that publishing these locales would publish (no published version: a first publication);
+// returns its name and the merge it was written from
+def writeMerged(String ws, String path, String publishedVersion, List locales) {
+    def node = Components.getComponent(SystemContext).getJCRSession(ws).getNode(path)
+    def published = publishedVersion ? frozen(node, publishedVersion) : null
+    def merged = new NodeMergerByLocale().merge(reader(node).read(node), published == null ? null : reader(node).read(published), locales as Set)
+    def request = new MergedVersionWriter.Request(node, merged, node, published, 'superuser', 'by locale ' + locales, '{"test":1}')
+    [name: Components.newInstance(MergedVersionWriter).write(request), merged: merged.toBranchNode()]
+}
+
+// Writes a published version again, nothing taken from the author (as an unpublication by locale does)
+def writeAgain(String ws, String path, String publishedVersion) {
+    def node = Components.getComponent(SystemContext).getJCRSession(ws).getNode(path)
+    def published = frozen(node, publishedVersion)
+    def branch = reader(node).read(published)
+    def merged = new NodeMergerByLocale().merge(branch, branch, [] as Set)
+    def request = new MergedVersionWriter.Request(node, merged, published, published, 'superuser', 'again', '{"test":2}')
+    [name: Components.newInstance(MergedVersionWriter).write(request), merged: merged.toBranchNode()]
 }
 
 // The locales that publishing alone would change nothing, the version standing for what is online

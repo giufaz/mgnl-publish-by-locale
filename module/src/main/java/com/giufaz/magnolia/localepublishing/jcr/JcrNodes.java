@@ -1,8 +1,12 @@
 package com.giufaz.magnolia.localepublishing.jcr;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import javax.jcr.Node;
 import javax.jcr.RepositoryException;
 import javax.jcr.Value;
+import javax.jcr.nodetype.NodeType;
 import javax.jcr.nodetype.NodeTypeManager;
 
 import org.apache.jackrabbit.JcrConstants;
@@ -27,6 +31,22 @@ public final class JcrNodes {
         return isFrozen(node) ? node.getProperty(JcrConstants.JCR_FROZENPRIMARYTYPE).getString() : node.getPrimaryNodeType().getName();
     }
 
+    public static List<String> mixins(Node node) throws RepositoryException {
+        List<String> mixins = new ArrayList<>();
+        if (isFrozen(node)) {
+            if (node.hasProperty(JcrConstants.JCR_FROZENMIXINTYPES)) {
+                for (Value value : node.getProperty(JcrConstants.JCR_FROZENMIXINTYPES).getValues()) {
+                    mixins.add(value.getString());
+                }
+            }
+        } else {
+            for (NodeType type : node.getMixinNodeTypes()) {
+                mixins.add(type.getName());
+            }
+        }
+        return mixins;
+    }
+
     /** Whether the node has a stable identifier, so that it can be matched across versions and copied with it. */
     public static boolean isReferenceable(Node node) throws RepositoryException {
         if (!isFrozen(node)) {
@@ -36,11 +56,9 @@ public final class JcrNodes {
         if (types.getNodeType(primaryType(node)).isNodeType(JcrConstants.MIX_REFERENCEABLE)) {
             return true;
         }
-        if (node.hasProperty(JcrConstants.JCR_FROZENMIXINTYPES)) {
-            for (Value mixin : node.getProperty(JcrConstants.JCR_FROZENMIXINTYPES).getValues()) {
-                if (types.getNodeType(mixin.getString()).isNodeType(JcrConstants.MIX_REFERENCEABLE)) {
-                    return true;
-                }
+        for (String mixin : mixins(node)) {
+            if (types.getNodeType(mixin).isNodeType(JcrConstants.MIX_REFERENCEABLE)) {
+                return true;
             }
         }
         return false;

@@ -1,6 +1,10 @@
 package com.giufaz.magnolia.localepublishing.jcr;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import javax.jcr.Node;
+import javax.jcr.NodeIterator;
 import javax.jcr.RepositoryException;
 
 import info.magnolia.cms.util.Rule;
@@ -15,13 +19,25 @@ public final class PublicationScope {
     }
 
     /** Works for the frozen nodes of a version too. */
-    public static boolean includes(Node child) throws RepositoryException {
+    private static boolean includes(Node child) throws RepositoryException {
         String name = child.getName();
         return !name.startsWith("jcr:") && !name.startsWith("rep:") && RULE.isAllowed(child);
     }
 
-    // RuleBasedCommand.getDefaultRule() with the default itemTypes
-    private static Rule defaultRule() {
+    /** The children published with the node, in their order. */
+    public static List<Node> children(Node node) throws RepositoryException {
+        List<Node> children = new ArrayList<>();
+        for (NodeIterator it = node.getNodes(); it.hasNext();) {
+            Node child = it.nextNode();
+            if (includes(child)) {
+                children.add(child);
+            }
+        }
+        return children;
+    }
+
+    /** As {@code RuleBasedCommand.getDefaultRule()}: Magnolia stores it in a version, for a later restore. A new one each time. */
+    public static Rule defaultRule() {
         Rule rule = new Rule();
         rule.addAllowType(NodeTypes.ContentNode.NAME);
         rule.addAllowType(NodeTypes.MetaData.NAME);
