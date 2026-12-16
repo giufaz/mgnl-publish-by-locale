@@ -6,11 +6,27 @@
 
   <groupId>io.github.giufaz</groupId>
   <artifactId>mgnl-publish-by-locale-parent</artifactId>
-  <version>0.2.0-SNAPSHOT</version>
+  <version>0.2.0</version>
   <packaging>pom</packaging>
 
   <name>Magnolia Publish by Locale (parent)</name>
   <description>Publish the translations of a page or content item one language at a time, for Magnolia 6.4+.</description>
+  <url>https://github.com/giufaz/mgnl-publish-by-locale</url>
+
+  <developers>
+    <developer>
+      <id>giufaz</id>
+      <name>Giulian</name>
+      <url>https://github.com/giufaz</url>
+    </developer>
+  </developers>
+
+  <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false"
+       child.scm.url.inherit.append.path="false">
+    <connection>scm:git:https://github.com/giufaz/mgnl-publish-by-locale.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/giufaz/mgnl-publish-by-locale.git</developerConnection>
+    <url>https://github.com/giufaz/mgnl-publish-by-locale</url>
+  </scm>
 
   <modules>
     <module>module</module>
