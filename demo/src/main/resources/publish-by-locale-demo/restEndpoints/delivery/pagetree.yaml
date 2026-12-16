@@ -1,0 +1,16 @@
+# Delivery API v2 on the website workspace that also serves components and nests sub-pages, anonymous:
+# /.rest/delivery/pagetree/<path>. Used by the tests for a node inside a unit and for units nested in a read.
+$type: jcrDeliveryEndpoint_v2
+workspace: website
+rootPath: /
+nodeTypes:
+  - mgnl:page
+  - mgnl:area
+  - mgnl:component
+childNodeTypes:
+  - mgnl:page
+  - mgnl:area
+  - mgnl:component
+  - mgnl:contentNode
+depth: 2
+bypassWorkspaceAcls: true

@@ -63,6 +63,12 @@ def setProp(Node node, String name, value) {
     }
 }
 
+// A folder, published
+def folder(String ws, String path) {
+    create(ws, path, [type: 'mgnl:folder'])
+    stockPublish(ws, path)
+}
+
 def create(String ws, String path, Map spec) {
     def session = jcr(ws)
     build(session.getNode(path.substring(0, path.lastIndexOf('/')) ?: '/'), path.substring(path.lastIndexOf('/') + 1), spec)
@@ -273,5 +279,6 @@ def content(String ws, String path) {
     }
     [exists: true, values: values, children: node.nodes.collect { it.name }.findAll { !it.startsWith('jcr:') },
      notPublished: Components.newInstance(PublicationStampReader).notPublishedOn(node),
-     green: NodeTypes.Activatable.getActivationStatus(node) == NodeTypes.Activatable.ACTIVATION_STATUS_ACTIVATED]
+     green: NodeTypes.Activatable.getActivationStatus(node) == NodeTypes.Activatable.ACTIVATION_STATUS_ACTIVATED,
+     lastModified: node.hasProperty('mgnl:lastModified') ? node.getProperty('mgnl:lastModified').string : null]
 }
