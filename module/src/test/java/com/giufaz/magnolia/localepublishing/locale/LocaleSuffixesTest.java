@@ -1,6 +1,8 @@
 package com.giufaz.magnolia.localepublishing.locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
@@ -38,6 +40,15 @@ class LocaleSuffixesTest {
         LocaleSuffixes ietf = new LocaleSuffixes("en", List.of("de", "de-CH"));
         assertEquals("de-CH", ietf.localeOf("title_de-CH"));
         assertEquals("en", ietf.localeOf("title_de_CH"));
+    }
+
+    @Test
+    void test_hasSuffix_onlyTheSuffixOfAnotherSiteLocale() {
+        assertTrue(suffixes.hasSuffix("blocks_fr"));
+        assertTrue(suffixes.hasSuffix("address_de_CH"));
+        assertFalse(suffixes.hasSuffix("blocks"));
+        assertFalse(suffixes.hasSuffix("blocks_en"));
+        assertFalse(suffixes.hasSuffix("type_xx"));
     }
 
     @Test
