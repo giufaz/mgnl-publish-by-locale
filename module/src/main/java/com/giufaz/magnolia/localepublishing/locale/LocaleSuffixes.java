@@ -38,6 +38,10 @@ public class LocaleSuffixes {
         return suffixOf(name).isPresent();
     }
 
+    public String defaultLocale() {
+        return defaultSiteLocale;
+    }
+
     /** The site's locales, the default one first. */
     public List<String> siteLocales() {
         return siteLocales;

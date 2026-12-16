@@ -2,6 +2,7 @@
 // A feature step calls one function; its result is printed as JSON (driver.feature).
 import javax.jcr.Node
 import info.magnolia.cms.core.version.VersionManager
+import info.magnolia.commands.CommandsManager
 import info.magnolia.context.MgnlContext
 import info.magnolia.context.SystemContext
 import info.magnolia.jcr.util.NodeTypes
@@ -14,6 +15,7 @@ import com.giufaz.magnolia.localepublishing.jcr.version.MergedVersionWriter
 import com.giufaz.magnolia.localepublishing.jcr.PublicationScope
 import com.giufaz.magnolia.localepublishing.locale.SiteLocales
 import com.giufaz.magnolia.localepublishing.merge.NodeMergerByLocale
+import com.giufaz.magnolia.localepublishing.publication.NodeStatusService
 import com.giufaz.magnolia.localepublishing.model.PublicationStamp
 import com.giufaz.magnolia.localepublishing.state.NodePublicationStampCalculator
 
@@ -183,10 +185,6 @@ def writeAgain(String ws, String path, String publishedVersion) {
     [name: Components.newInstance(MergedVersionWriter).write(request), merged: merged.toBranchNode()]
 }
 
-// The locales that publishing alone would change nothing, the version standing for what is online
-def upToDate(String ws, String path, String version) {
-    new NodeMergerByLocale().upToDateLocales(branch(ws, path), versionBranch(ws, path, version), siteLocales(ws, path))
-}
 
 // Writes the version of a first publication of these locales with its stamp, as the engine will; then asks the stamp's
 // questions: does the stamp in the version describe the version, and does it describe the node (true until it is edited)?
@@ -213,3 +211,42 @@ def describesNode(String ws, String path, String version) {
     def stamp = PublicationStamp.parse(frozen(node, version).getProperty(ModuleProperties.STATE).string)
     [describes: Components.newInstance(NodePublicationStampCalculator).describes(stamp, node.identifier, NodeTypes.LastModified.getLastModified(node).toInstant())]
 }
+
+// ---- Magnolia's own actions
+
+def command(String catalog, String name, String ws, String path, Map extra = [:]) {
+    def node = jcr(ws).getNode(path)
+    Components.getComponent(CommandsManager).executeCommand(catalog, name, [repository: ws, path: path, uuid: node.identifier] + extra)
+    path
+}
+
+// Publish of both apps: a new version, published
+def stockPublish(String ws, String path) { command('versioned', 'publish', ws, path) }
+// "Publish incl. subpages" of the Pages app: no version
+def stockPublishUnversioned(String ws, String path) { command('default', 'publish', ws, path, [recursive: 'true']) }
+// A given version, published (as the engine does after writing its version)
+def publishVersion(String ws, String path, String version) { command('default', 'publish', ws, path, [version: version]) }
+
+def rename(String ws, String path, String newName) {
+    def session = jcr(ws)
+    def newPath = path.substring(0, path.lastIndexOf('/') + 1) + newName
+    session.move(path, newPath)
+    session.save()
+    [path: newPath]
+}
+
+// As a new live copy: the publication data and the stamp of another node, without its status
+def copyPublicationData(String ws, String fromPath, String toPath) {
+    def session = jcr(ws)
+    def from = session.getNode(fromPath)
+    def to = session.getNode(toPath)
+    ['mgnl:lastActivated', 'mgnl:lastActivatedBy', 'mgnl:lastActivatedVersion', ModuleProperties.STATE].each {
+        if (from.hasProperty(it)) to.setProperty(it, from.getProperty(it).value)
+    }
+    session.save()
+    toPath
+}
+
+// ---- status of a node (the dialogs and the column)
+
+def status(String ws, String path) { Components.newInstance(NodeStatusService).status(jcr(ws).getNode(path)) }

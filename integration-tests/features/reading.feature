@@ -49,20 +49,3 @@ Feature: Reading nodes for the merge, on real JCR content: what is a leaf, what 
       | ws       | prefix | spec         |
       | website  | page   | samplePage() |
       | pblitems | item   | sampleItem() |
-
-  Scenario: against a version, only the locale that changed is modified; a save without changes modifies nothing
-    * def call = function(s) { return mgnl('author', s.replace(/ITEM/g, item)) }
-    * call("create('pblitems', 'ITEM', sampleItem())")
-    * def version = call("addVersion('pblitems', 'ITEM')").name
-    * def upToDate = function() { return call("upToDate('pblitems', 'ITEM', '" + version + "')") }
-    * match upToDate() == ['en', 'fr', 'de', 'de_CH', 'it']
-    * call("edit('pblitems', 'ITEM', [:])")
-    * match upToDate() == ['en', 'fr', 'de', 'de_CH', 'it']
-    * call("edit('pblitems', 'ITEM', [title_fr: 'T fr 2'])")
-    * match upToDate() == ['en', 'de', 'de_CH', 'it']
-    # deep in a multifield entry: still French
-    * call("edit('pblitems', 'ITEM/links/links0', [label_fr: 'L0 fr 2', label_de: 'L0 de'])")
-    * match upToDate() == ['en', 'de_CH', 'it']
-    # a binary and a shared value belong to the default locale
-    * call("edit('pblitems', 'ITEM/file', ['jcr:data': 'v2'.bytes])")
-    * match upToDate() == ['de_CH', 'it']

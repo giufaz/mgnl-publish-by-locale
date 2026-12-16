@@ -1,5 +1,6 @@
 package com.giufaz.magnolia.localepublishing.jcr;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -62,6 +63,11 @@ public final class JcrNodes {
             }
         }
         return false;
+    }
+
+    /** A date property, null if the node does not have it. */
+    public static Instant instant(Node node, String property) throws RepositoryException {
+        return node.hasProperty(property) ? node.getProperty(property).getDate().toInstant() : null;
     }
 
     public static String string(Node node, String property) throws RepositoryException {
