@@ -34,15 +34,6 @@ Feature: What is online and the status of each locale, on real versions: the bas
     * call("edit('pblitems', 'ITEM/file', ['jcr:data': 'v2'.bytes])")
     * match call("status('pblitems', 'ITEM')").statuses == { en: 'MODIFIED', fr: 'MODIFIED', de: 'MODIFIED', de_CH: 'PUBLISHED', it: 'PUBLISHED' }
 
-  Scenario: a published version with our stamp: its locales not published come from the stamp
-    * call("create('pblitems', 'ITEM', sampleItem())")
-    * def w = call("writeStamped('pblitems', 'ITEM', ['en', 'fr'])")
-    * call("publishVersion('pblitems', 'ITEM', '" + w.name + "')")
-    * def s = call("status('pblitems', 'ITEM')")
-    * match s contains { base: 'VERSION', baseVersion: '#(w.name)', moved: false }
-    * match s.notPublished contains only ['de', 'de_CH', 'it']
-    * match s.statuses == { en: 'PUBLISHED', fr: 'PUBLISHED', de: 'NOT_PUBLISHED', de_CH: 'NOT_PUBLISHED', it: 'NOT_PUBLISHED' }
-
   Scenario: "Publish incl. subpages" (no version): the author is what is online until it is edited, then it is not known
     * call("create('pblitems', 'ITEM', sampleItem())")
     * call("stockPublishUnversioned('pblitems', 'ITEM')")

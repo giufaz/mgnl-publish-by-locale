@@ -5,10 +5,70 @@
   <displayName>Publish by Locale</displayName>
   <description>Publish the translations of a page or content item one language at a time.</description>
   <version>0.2.0-SNAPSHOT</version>
+  <components>
+    <id>main</id>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.locale.SiteLocales</type>
+      <implementation>com.giufaz.magnolia.localepublishing.locale.SiteLocales</implementation>
+      <scope>singleton</scope>
+    </component>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.merge.NodeMergerByLocale</type>
+      <implementation>com.giufaz.magnolia.localepublishing.merge.NodeMergerByLocale</implementation>
+      <scope>singleton</scope>
+    </component>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.state.NodePublicationStampCalculator</type>
+      <implementation>com.giufaz.magnolia.localepublishing.state.NodePublicationStampCalculator</implementation>
+      <scope>singleton</scope>
+    </component>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.jcr.PublicationStampReader</type>
+      <implementation>com.giufaz.magnolia.localepublishing.jcr.PublicationStampReader</implementation>
+      <scope>singleton</scope>
+    </component>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.jcr.version.MergedVersionWriter</type>
+      <implementation>com.giufaz.magnolia.localepublishing.jcr.version.MergedVersionWriter</implementation>
+      <scope>singleton</scope>
+    </component>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.publication.NodeInspector</type>
+      <implementation>com.giufaz.magnolia.localepublishing.publication.NodeInspector</implementation>
+      <scope>singleton</scope>
+    </component>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.publication.PublicationRefusals</type>
+      <implementation>com.giufaz.magnolia.localepublishing.publication.PublicationRefusals</implementation>
+      <scope>singleton</scope>
+    </component>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.publication.NodeStatusService</type>
+      <implementation>com.giufaz.magnolia.localepublishing.publication.NodeStatusService</implementation>
+      <scope>singleton</scope>
+    </component>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.publication.NodeLocks</type>
+      <implementation>com.giufaz.magnolia.localepublishing.publication.NodeLocks</implementation>
+      <scope>singleton</scope>
+    </component>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.publication.NodePublisherByLocale</type>
+      <implementation>com.giufaz.magnolia.localepublishing.publication.NodePublisherByLocale</implementation>
+      <scope>singleton</scope>
+    </component>
+  </components>
+
   <dependencies>
     <dependency>
       <name>core</name>
       <version>6.4/*</version>
+    </dependency>
+    <dependency>
+      <name>site</name>
+    </dependency>
+    <dependency>
+      <name>publishing-core</name>
     </dependency>
   </dependencies>
 </module>

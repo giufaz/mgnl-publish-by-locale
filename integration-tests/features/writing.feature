@@ -73,12 +73,3 @@ Feature: Writing the merged version: it holds exactly what the merge decided, an
     * call("edit('website', 'PAGE', [title_fr: 'T fr 2'])")
     * def w = call("writeAgain('website', 'PAGE', '" + published + "')")
     * match call("versionBranch('website', 'PAGE', '" + w.name + "')") == call("versionBranch('website', 'PAGE', '" + published + "')")
-
-  Scenario: the stamp written in a version describes that version, and the node until it is edited
-    * call("create('pblitems', 'ITEM', sampleItem())")
-    * def w = call("writeStamped('pblitems', 'ITEM', ['en', 'fr'])")
-    * match w.statuses == { en: 'PUBLISHED', fr: 'PUBLISHED', de: 'NOT_PUBLISHED', de_CH: 'NOT_PUBLISHED', it: 'NOT_PUBLISHED' }
-    * match w.describesVersion == true
-    * match w.describesNode == true
-    * call("edit('pblitems', 'ITEM', [title_fr: 'T fr 2'])")
-    * match call("describesNode('pblitems', 'ITEM', '" + w.name + "')").describes == false

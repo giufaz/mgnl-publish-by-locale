@@ -3,6 +3,7 @@ package com.giufaz.magnolia.localepublishing.locale;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 import javax.jcr.Node;
 
@@ -37,6 +38,13 @@ public class SiteLocales {
             }
         }
         return new LocaleSuffixes(i18n.getLanguageString(defaultLocale), others);
+    }
+
+    /** The code of a locale in the form the node's site writes it ({@code de_CH}, or {@code de-CH}); empty if the site does not have it. */
+    public Optional<String> codeOf(Node node, Locale locale) {
+        I18nContentSupport i18n = i18nOf(node);
+        String code = i18n.getLanguageString(locale);
+        return of(node).siteLocales().contains(code) ? Optional.of(code) : Optional.empty();
     }
 
     private I18nContentSupport i18nOf(Node node) {

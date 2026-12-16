@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 import javax.jcr.Node;
 
@@ -80,6 +81,15 @@ class SiteLocalesTest {
         Site site = site(false, "en", "fr");
         when(siteManager.getAssignedSite(any(Node.class))).thenReturn(site);
         assertEquals(List.of("en"), siteLocales.of(node).siteLocales());
+    }
+
+    @Test
+    void test_codeOf_inTheSiteForm_emptyIfTheSiteDoesNotHaveIt() {
+        Site site = site(true, "en", "fr", "de_CH");
+        when(siteManager.getAssignedSite(any(Node.class))).thenReturn(site);
+        assertEquals(Optional.of("de_CH"), siteLocales.codeOf(node, Locale.forLanguageTag("de-CH")));
+        assertEquals(Optional.of("en"), siteLocales.codeOf(node, Locale.ENGLISH));
+        assertEquals(Optional.empty(), siteLocales.codeOf(node, Locale.ITALIAN));
     }
 
     @Test

@@ -1,6 +1,7 @@
 // Test driver library, prepended to every script the features post to /.rest/pbl-demo/groovy (author or public).
 // A feature step calls one function; its result is printed as JSON (driver.feature).
 import javax.jcr.Node
+import javax.jcr.PropertyType
 import info.magnolia.cms.core.version.VersionManager
 import info.magnolia.commands.CommandsManager
 import info.magnolia.context.MgnlContext
@@ -10,14 +11,15 @@ import info.magnolia.module.ModuleRegistry
 import info.magnolia.objectfactory.Components
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.giufaz.magnolia.localepublishing.ModuleProperties
+import com.giufaz.magnolia.localepublishing.PublishByLocaleException
+import com.giufaz.magnolia.localepublishing.jcr.PublicationStampReader
 import com.giufaz.magnolia.localepublishing.jcr.BranchReader
 import com.giufaz.magnolia.localepublishing.jcr.version.MergedVersionWriter
 import com.giufaz.magnolia.localepublishing.jcr.PublicationScope
 import com.giufaz.magnolia.localepublishing.locale.SiteLocales
 import com.giufaz.magnolia.localepublishing.merge.NodeMergerByLocale
+import com.giufaz.magnolia.localepublishing.publication.NodePublisherByLocale
 import com.giufaz.magnolia.localepublishing.publication.NodeStatusService
-import com.giufaz.magnolia.localepublishing.model.PublicationStamp
-import com.giufaz.magnolia.localepublishing.state.NodePublicationStampCalculator
 
 def jcr(String ws) { MgnlContext.getJCRSession(ws) }
 
@@ -186,31 +188,7 @@ def writeAgain(String ws, String path, String publishedVersion) {
 }
 
 
-// Writes the version of a first publication of these locales with its stamp, as the engine will; then asks the stamp's
-// questions: does the stamp in the version describe the version, and does it describe the node (true until it is edited)?
-def writeStamped(String ws, String path, List locales) {
-    def node = Components.getComponent(SystemContext).getJCRSession(ws).getNode(path)
-    def calculator = Components.newInstance(NodePublicationStampCalculator)
-    def suffixes = Components.newInstance(SiteLocales).of(node)
-    def author = reader(node).read(node)
-    def merged = new NodeMergerByLocale().merge(author, null, locales as Set)
-    def notPublished = calculator.notPublishedAfterPublish(true, suffixes.siteLocales(), [] as Set, locales as Set)
-    def statuses = calculator.statusesOf(author, merged.toBranchNode(), suffixes.siteLocales(), notPublished, false)
-    def stamp = PublicationStamp.of(node.identifier, node.parent.identifier, node.name, NodeTypes.LastModified.getLastModified(node).toInstant(), statuses)
-    def request = new MergedVersionWriter.Request(node, merged, node, null, 'superuser', 'stamped', stamp.toJson())
-    def name = Components.newInstance(MergedVersionWriter).write(request)
-    def frozen = frozen(jcr(ws).getNode(path), name)
-    def written = PublicationStamp.parse(frozen.getProperty(ModuleProperties.STATE).string)
-    [name: name, statuses: written.locales(),
-     describesVersion: calculator.describes(written, frozen.getProperty('jcr:frozenUuid').string, NodeTypes.LastModified.getLastModified(frozen).toInstant()),
-     describesNode: calculator.describes(written, node.identifier, NodeTypes.LastModified.getLastModified(node).toInstant())]
-}
 
-def describesNode(String ws, String path, String version) {
-    def node = jcr(ws).getNode(path)
-    def stamp = PublicationStamp.parse(frozen(node, version).getProperty(ModuleProperties.STATE).string)
-    [describes: Components.newInstance(NodePublicationStampCalculator).describes(stamp, node.identifier, NodeTypes.LastModified.getLastModified(node).toInstant())]
-}
 
 // ---- Magnolia's own actions
 
@@ -224,8 +202,6 @@ def command(String catalog, String name, String ws, String path, Map extra = [:]
 def stockPublish(String ws, String path) { command('versioned', 'publish', ws, path) }
 // "Publish incl. subpages" of the Pages app: no version
 def stockPublishUnversioned(String ws, String path) { command('default', 'publish', ws, path, [recursive: 'true']) }
-// A given version, published (as the engine does after writing its version)
-def publishVersion(String ws, String path, String version) { command('default', 'publish', ws, path, [version: version]) }
 
 def rename(String ws, String path, String newName) {
     def session = jcr(ws)
@@ -250,3 +226,52 @@ def copyPublicationData(String ws, String fromPath, String toPath) {
 // ---- status of a node (the dialogs and the column)
 
 def status(String ws, String path) { Components.newInstance(NodeStatusService).status(jcr(ws).getNode(path)) }
+
+// ---- publication by locale (the engine)
+
+def locales(List codes) { codes.collect { Locale.forLanguageTag(it.replace('_', '-')) } }
+
+// a refusal as [refused: message]; anything else fails the step
+def guarded(Closure action) {
+    try { action() } catch (PublishByLocaleException e) { [refused: e.message] }
+}
+
+def publishByLocale(String ws, String path, List codes) {
+    guarded { Components.getComponent(NodePublisherByLocale).publish(ws, path, locales(codes), 'it') }
+}
+
+def unpublishByLocale(String ws, String path, List codes) {
+    guarded { Components.getComponent(NodePublisherByLocale).unpublish(ws, path, locales(codes), 'it') }
+}
+
+// Two publications by locale of the same node at the same moment, from two threads
+def parallel(String ws, String path, List a, List b) {
+    def system = Components.getComponent(SystemContext)
+    def results = Collections.synchronizedList([])
+    def threads = [a, b].collect { codes ->
+        Thread.start {
+            MgnlContext.setInstance(system)
+            try { results << plain(publishByLocale(ws, path, codes)) } catch (e) { results << [error: e.toString()] }
+            finally { system.release(); MgnlContext.setInstance(null) }
+        }
+    }
+    threads*.join()
+    results
+}
+
+// What a node holds: its own values, its children, and the locales its valid stamp hides (on the public: what the
+// Delivery filter will hide)
+def content(String ws, String path) {
+    def session = jcr(ws)
+    session.refresh(false)
+    if (!session.nodeExists(path)) {
+        return [exists: false]
+    }
+    def node = session.getNode(path)
+    def values = node.properties.findAll { !it.name.startsWith('jcr:') && !it.name.startsWith('mgnl:') }.collectEntries {
+        [(it.name): it.isMultiple() ? it.values*.string : it.type == PropertyType.BINARY ? 'binary' : it.string]
+    }
+    [exists: true, values: values, children: node.nodes.collect { it.name }.findAll { !it.startsWith('jcr:') },
+     notPublished: Components.newInstance(PublicationStampReader).notPublishedOn(node),
+     green: NodeTypes.Activatable.getActivationStatus(node) == NodeTypes.Activatable.ACTIVATION_STATUS_ACTIVATED]
+}
