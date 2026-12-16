@@ -50,6 +50,7 @@ function fn() {
         if (java.lang.System.currentTimeMillis() > deadline) {
           karate.fail('the AdminCentral did not open an app within ' + seconds + ' seconds');
         }
+        d().clearCookies(); // a new attempt starts from the login form
       }
     }
   };
