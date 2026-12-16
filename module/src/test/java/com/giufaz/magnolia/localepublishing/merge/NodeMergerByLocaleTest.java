@@ -20,8 +20,8 @@ import java.util.function.UnaryOperator;
 
 import org.junit.jupiter.api.Test;
 
-import com.giufaz.magnolia.localepublishing.merge.pojos.Leaf;
-import com.giufaz.magnolia.localepublishing.merge.pojos.BranchNode;
+import com.giufaz.magnolia.localepublishing.model.Leaf;
+import com.giufaz.magnolia.localepublishing.model.BranchNode;
 
 /** The merge on snapshots: each test edits a published page on the author and publishes some locales. */
 class NodeMergerByLocaleTest {

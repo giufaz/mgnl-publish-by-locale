@@ -1,4 +1,4 @@
-package com.giufaz.magnolia.localepublishing.merge.pojos;
+package com.giufaz.magnolia.localepublishing.model;
 
 import com.giufaz.magnolia.localepublishing.locale.LocaleSuffixes;
 

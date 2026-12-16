@@ -8,11 +8,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.giufaz.magnolia.localepublishing.merge.pojos.BranchNode;
-import com.giufaz.magnolia.localepublishing.merge.pojos.Leaf;
-import com.giufaz.magnolia.localepublishing.merge.pojos.MergedNode;
-import com.giufaz.magnolia.localepublishing.merge.pojos.MergedNode.Side;
-import com.giufaz.magnolia.localepublishing.merge.pojos.MergedNode.MergedLeaf;
+import com.giufaz.magnolia.localepublishing.model.BranchNode;
+import com.giufaz.magnolia.localepublishing.model.Leaf;
+import com.giufaz.magnolia.localepublishing.model.MergedNode;
+import com.giufaz.magnolia.localepublishing.model.MergedNode.Side;
+import com.giufaz.magnolia.localepublishing.model.MergedNode.MergedLeaf;
 
 /**
  * Merges the author node with the published one: picked locales' leaves come

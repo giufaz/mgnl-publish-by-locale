@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.giufaz.magnolia.localepublishing.locale.LocaleSuffixes;
-import com.giufaz.magnolia.localepublishing.merge.pojos.Leaf;
-import com.giufaz.magnolia.localepublishing.merge.pojos.BranchNode;
+import com.giufaz.magnolia.localepublishing.model.Leaf;
+import com.giufaz.magnolia.localepublishing.model.BranchNode;
 
 /** Builds branch snapshots for the tests: {@code node("page").value("title", "Welcome").branch(node("hero")...)}. */
 class BranchBuilder {

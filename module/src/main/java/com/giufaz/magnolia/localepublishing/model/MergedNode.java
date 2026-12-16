@@ -1,4 +1,4 @@
-package com.giufaz.magnolia.localepublishing.merge.pojos;
+package com.giufaz.magnolia.localepublishing.model;
 
 import java.util.LinkedHashMap;
 import java.util.List;
