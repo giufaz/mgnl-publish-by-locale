@@ -2,7 +2,7 @@
 
 A Magnolia 6.4 module to publish a page or a content item one language at a time: the editor publishes the changes of the selected languages, and the other languages stay as they were published.
 
-Status: version `0.2.0`, distributed from this repository ([dist/](dist/)): see its INSTALL.md. Built and tested on Magnolia 6.4.12 (Community Edition and DX Core), Java 17 or later.
+Status: latest release `0.2.0`, distributed from this repository ([dist/](dist/)): see its INSTALL.md. Built and tested on Magnolia 6.4.12 (Community Edition and DX Core), Java 17 or later.
 
 | Folder | Content |
 |---|---|

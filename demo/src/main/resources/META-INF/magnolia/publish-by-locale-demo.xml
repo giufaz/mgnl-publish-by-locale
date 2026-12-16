@@ -3,7 +3,7 @@
   <name>publish-by-locale-demo</name>
   <displayName>Publish by Locale (demo)</displayName>
   <description>Sample site, content app, page template, Delivery endpoints and test driver to try publish-by-locale. Not for production.</description>
-  <version>0.2.0</version>
+  <version>0.3.0-SNAPSHOT</version>
 
   <dependencies>
     <dependency>
