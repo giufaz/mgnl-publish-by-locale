@@ -75,7 +75,7 @@ class HiddenLocaleResponseFilterTest {
     }
 
     /** A published node with its stamp; valid false = the stamp was written for another modification date. */
-    private MockNode unit(String name, boolean valid, String... hidden) throws RepositoryException {
+    private MockNode published(String name, boolean valid, String... hidden) throws RepositoryException {
         MockNode node = (MockNode) root.addNode(name, "pbld:item");
         Calendar lastModified = Calendar.getInstance();
         lastModified.setTimeInMillis(MODIFIED.toEpochMilli());
@@ -145,7 +145,7 @@ class HiddenLocaleResponseFilterTest {
 
     @Test
     void test_filter_singleRead_hiddenLocale_404_noFallback_eachLocaleOnItsOwn() throws RepositoryException {
-        MockNode item = unit("a", true, "de");
+        MockNode item = published("a", true, "de");
         negotiated = Locale.GERMAN;
         ContainerResponseContext response = response(item);
         filter.filter(request("de", null, null), response);
@@ -170,7 +170,7 @@ class HiddenLocaleResponseFilterTest {
     @Test
     void test_filter_untouched_withoutPreference_forAVersion_withAStampOfAnotherDate() throws RepositoryException {
         negotiated = Locale.GERMAN;
-        MockNode item = unit("a", true, "de");
+        MockNode item = published("a", true, "de");
         ContainerResponseContext response = response(item);
         filter.filter(request(null, null, null), response);
         verify(response, never()).setEntity(any());
@@ -178,7 +178,7 @@ class HiddenLocaleResponseFilterTest {
         filter.filter(request("de", null, "1.1"), response);
         verify(response, never()).setEntity(any());
 
-        response = response(unit("b", false, "de"));
+        response = response(published("b", false, "de"));
         filter.filter(request("de", null, null), response);
         verify(response, never()).setStatus(404);
     }
@@ -187,7 +187,7 @@ class HiddenLocaleResponseFilterTest {
     void test_filter_siteWithIetfCodes_matchesTheStamp() throws RepositoryException {
         ietfSite = true;
         negotiated = new Locale("de", "CH");
-        ContainerResponseContext response = response(unit("a", true, "de-CH"));
+        ContainerResponseContext response = response(published("a", true, "de-CH"));
         filter.filter(request("de-CH", null, null), response);
         verify(response).setStatus(404);
     }
@@ -195,7 +195,7 @@ class HiddenLocaleResponseFilterTest {
     @Test
     void test_filter_queryResults_hiddenNodesLeftOut_totalCountsWhatIsLeft() throws RepositoryException {
         negotiated = Locale.GERMAN;
-        List<Node> nodes = List.of(unit("a", true, "de"), unit("b", true, "fr"), unit("c", false, "de"), unit("d", true, "de", "it"));
+        List<Node> nodes = List.of(published("a", true, "de"), published("b", true, "fr"), published("c", false, "de"), published("d", true, "de", "it"));
         ContainerResponseContext response = response(new NodesResult(new NodeIteratorAdapter(nodes), 4L, 1L, 10L));
         filter.filter(request("de", null, null), response);
         ArgumentCaptor<Object> entity = ArgumentCaptor.forClass(Object.class);
@@ -210,7 +210,7 @@ class HiddenLocaleResponseFilterTest {
     @Test
     void test_filter_childrenList_hiddenNodesLeftOut() throws RepositoryException {
         negotiated = Locale.ITALIAN;
-        List<Node> nodes = List.of(unit("a", true, "de"), unit("d", true, "de", "it"));
+        List<Node> nodes = List.of(published("a", true, "de"), published("d", true, "de", "it"));
         ContainerResponseContext response = response(new NodeIteratorAdapter(nodes));
         filter.filter(request("it", null, null), response);
         ArgumentCaptor<Object> entity = ArgumentCaptor.forClass(Object.class);
@@ -221,7 +221,7 @@ class HiddenLocaleResponseFilterTest {
     @Test
     void test_filter_nestedNodesInARead_leftOut() throws RepositoryException {
         negotiated = Locale.GERMAN;
-        MockNode parent = unit("parent", true);
+        MockNode parent = published("parent", true);
         Calendar lastModified = Calendar.getInstance();
         lastModified.setTimeInMillis(MODIFIED.toEpochMilli());
         MockNode hiddenChild = (MockNode) parent.addNode("hidden", "pbld:item");
@@ -240,19 +240,19 @@ class HiddenLocaleResponseFilterTest {
     @Test
     void test_filter_allLanguages_untouched_asOutOfTheBox() throws RepositoryException {
         negotiated = Locale.GERMAN;
-        ContainerResponseContext response = response(unit("a", true, "de"));
+        ContainerResponseContext response = response(published("a", true, "de"));
         filter.filter(request("all", null, null), response);
         filter.filter(request("ALL", "de", null), response);
         verify(response, never()).setStatus(404);
         verify(response, never()).setEntity(any());
 
         // lists too: the endpoint's iterator is not even read
-        NodeIterator results = new NodeIteratorAdapter(List.of(unit("b", true, "de"), unit("c", true)));
+        NodeIterator results = new NodeIteratorAdapter(List.of(published("b", true, "de"), published("c", true)));
         response = response(new NodesResult(results, 2L, 0L, 10L));
         filter.filter(request("all", null, null), response);
         verify(response, never()).setEntity(any());
         assertEquals(0, results.getPosition());
-        NodeIterator children = new NodeIteratorAdapter(List.of(unit("d", true, "de")));
+        NodeIterator children = new NodeIteratorAdapter(List.of(published("d", true, "de")));
         response = response(children);
         filter.filter(request("all", null, null), response);
         verify(response, never()).setEntity(any());
@@ -261,7 +261,7 @@ class HiddenLocaleResponseFilterTest {
 
     /** A node whose stamp cannot be read. */
     private MockNode broken(String name) throws RepositoryException {
-        MockNode node = spy(unit(name, true, "de"));
+        MockNode node = spy(published(name, true, "de"));
         doThrow(new RepositoryException("stamp cannot be read")).when(node).hasProperty(ModuleProperties.STATE);
         return node;
     }
@@ -278,7 +278,7 @@ class HiddenLocaleResponseFilterTest {
         HiddenLocaleResponseFilter noI18n = new HiddenLocaleResponseFilter(() -> {
             throw new IllegalStateException("no i18n support");
         }, () -> STAMPS);
-        response = response(unit("b", true, "de"));
+        response = response(published("b", true, "de"));
         noI18n.filter(request("de", null, null), response);
         verify(response, never()).setStatus(org.mockito.ArgumentMatchers.anyInt());
         verify(response, never()).setEntity(any());
@@ -287,7 +287,7 @@ class HiddenLocaleResponseFilterTest {
     @Test
     void test_filter_failureOnAList_failsOpen_everyNodeServed_totalAsMagnoliaCountedIt() throws RepositoryException {
         negotiated = Locale.GERMAN;
-        List<Node> nodes = List.of(unit("a", true, "de"), broken("b"), unit("c", true));
+        List<Node> nodes = List.of(published("a", true, "de"), broken("b"), published("c", true));
         ContainerResponseContext response = response(new NodesResult(new NodeIteratorAdapter(nodes), 7L, 2L, 3L));
         filter.filter(request("de", null, null), response);
         verify(response, never()).setStatus(org.mockito.ArgumentMatchers.anyInt());
@@ -312,7 +312,7 @@ class HiddenLocaleResponseFilterTest {
     void test_evaluateNode_failure_failsOpen_theChildIsShown() throws RepositoryException {
         negotiated = Locale.GERMAN;
         HiddenLocaleDecorator decorator = new HiddenLocaleDecorator("de", STAMPS);
-        assertFalse(decorator.evaluateNode(unit("a", true, "de")));
+        assertFalse(decorator.evaluateNode(published("a", true, "de")));
         assertTrue(decorator.evaluateNode(broken("b")));
     }
 
@@ -322,7 +322,7 @@ class HiddenLocaleResponseFilterTest {
         ContainerResponseContext response = response("text");
         filter.filter(request("de", null, null), response);
         verify(response, never()).setEntity(any());
-        ContainerResponseContext notFound = response(unit("a", true, "de"));
+        ContainerResponseContext notFound = response(published("a", true, "de"));
         when(notFound.getStatus()).thenReturn(404);
         filter.filter(request("de", null, null), notFound);
         verify(notFound, never()).setEntity(any());

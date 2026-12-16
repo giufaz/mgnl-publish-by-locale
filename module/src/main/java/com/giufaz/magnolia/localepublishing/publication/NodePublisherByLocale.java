@@ -1,5 +1,7 @@
 package com.giufaz.magnolia.localepublishing.publication;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -18,6 +20,7 @@ import org.slf4j.LoggerFactory;
 
 import com.giufaz.magnolia.localepublishing.ModuleProperties;
 import com.giufaz.magnolia.localepublishing.PublishByLocaleException;
+import com.giufaz.magnolia.localepublishing.config.ExcludedNodeTypes;
 import com.giufaz.magnolia.localepublishing.jcr.JcrNodes;
 import com.giufaz.magnolia.localepublishing.jcr.PublicationStampReader;
 import com.giufaz.magnolia.localepublishing.jcr.version.MergedVersionWriter;
@@ -31,6 +34,8 @@ import com.giufaz.magnolia.localepublishing.publication.NodeInspector.Inspection
 import com.giufaz.magnolia.localepublishing.publication.NodeInspector.PublishedBase;
 import com.giufaz.magnolia.localepublishing.publication.PublicationResult.Outcome;
 import com.giufaz.magnolia.localepublishing.state.NodePublicationStampCalculator;
+import com.giufaz.magnolia.localepublishing.workflow.ApprovalWorkflow;
+import com.giufaz.magnolia.localepublishing.workflow.ApprovalWorkflows;
 
 import info.magnolia.commands.CommandsManager;
 import info.magnolia.context.Context;
@@ -44,7 +49,8 @@ import jakarta.inject.Singleton;
 
 /**
  * Publishes and unpublishes the picked locales of a node: the merged content is written as a version with its stamp and
- * that version is published with Magnolia's own command; then the same stamp is written on the author node.
+ * that version is published with Magnolia's own command, at once or when the approval workflow approves the request;
+ * then the same stamp is written on the author node.
  */
 @Singleton
 public class NodePublisherByLocale {
@@ -64,11 +70,14 @@ public class NodePublisherByLocale {
     private final NodeLocks locks;
     private final CommandsManager commandsManager;
     private final Provider<SystemContext> systemContext;
+    private final ExcludedNodeTypes excluded;
+    private final ApprovalWorkflows workflows;
 
     @Inject
     public NodePublisherByLocale(NodeInspector inspector, PublicationRefusals refusals, NodeMergerByLocale merger,
             NodePublicationStampCalculator calculator, PublicationStampReader stampReader, MergedVersionWriter writer,
-            SiteLocales siteLocales, NodeLocks locks, CommandsManager commandsManager, Provider<SystemContext> systemContext) {
+            SiteLocales siteLocales, NodeLocks locks, CommandsManager commandsManager, Provider<SystemContext> systemContext,
+            ExcludedNodeTypes excluded, ApprovalWorkflows workflows) {
         this.inspector = inspector;
         this.refusals = refusals;
         this.merger = merger;
@@ -79,14 +88,103 @@ public class NodePublisherByLocale {
         this.locks = locks;
         this.commandsManager = commandsManager;
         this.systemContext = systemContext;
+        this.excluded = excluded;
+        this.workflows = workflows;
     }
 
     /** @throws PublishByLocaleException when refused; nothing was written then */
     public PublicationResult publish(String workspace, String path, Collection<Locale> locales, String comment) throws RepositoryException {
+        return publish(workspace, path, locales, comment, false);
+    }
+
+    /**
+     * Asks for the publication through Magnolia's approval workflow: the version is written now (the content is fixed at the
+     * request) and published when the request is approved.
+     *
+     * @throws PublishByLocaleException when refused, also when a request already waits or the user may not ask; nothing was written then
+     */
+    public PublicationResult requestPublication(String workspace, String path, Collection<Locale> locales, String comment)
+            throws RepositoryException {
+        return publish(workspace, path, locales, comment, true);
+    }
+
+    /**
+     * Picking the default locale unpublishes the whole node with Magnolia's Unpublish. Otherwise the content online is
+     * published again, with the picked locales not published.
+     *
+     * @throws PublishByLocaleException when refused; nothing was written then
+     */
+    public PublicationResult unpublish(String workspace, String path, Collection<Locale> locales, String comment) throws RepositoryException {
+        return unpublish(workspace, path, locales, comment, false);
+    }
+
+    /** As {@link #requestPublication}; with the default locale picked, Magnolia's own unpublication request of the whole node. */
+    public PublicationResult requestUnpublication(String workspace, String path, Collection<Locale> locales, String comment)
+            throws RepositoryException {
+        return unpublish(workspace, path, locales, comment, true);
+    }
+
+    /**
+     * Called when a request by locale is approved: publishes the version written at the request and writes its stamp on
+     * the author, in the name of the user who asked.
+     *
+     * @param requestData the data of the request, passed on to Magnolia's publication command
+     * @throws RepositoryException when the publication did not happen; nothing is written on the author then
+     */
+    public PublicationResult publishApproved(String workspace, String uuid, String version, String requestor,
+            Map<String, Object> requestData) throws RepositoryException {
+        Session session = systemContext.get().getJCRSession(workspace);
+        session.refresh(false);
+        Node node;
+        try {
+            node = session.getNodeByIdentifier(uuid);
+        } catch (javax.jcr.ItemNotFoundException e) {
+            throw new RepositoryException("The item of this request (" + workspace + ":" + uuid + ") does not exist any more.", e);
+        }
+        try (NodeLocks.Held lock = locks.lock(workspace, uuid)) {
+            session.refresh(false);
+            if (inspector.frozen(node, version) == null) {
+                throw new RepositoryException("Version " + version + " of " + node.getPath()
+                        + ", written when the request was made, is no longer in the version history. Reject the request and ask again.");
+            }
+            publishVersion(node, version, requestor, requestData);
+            PublicationStamp written = afterPublication(node, version);
+            log.info("Published {}:{} as version {} (request by {} approved)", workspace, node.getPath(), version, requestor);
+            return new PublicationResult(Outcome.PUBLISHED, node.getPath(), version, Set.of(), written.notPublished(),
+                    written.locales(), written.anyBehind(), false);
+        }
+    }
+
+    /** The request that waits for approval on a node, if one does; empty without Magnolia's workflow module. */
+    public Optional<ApprovalWorkflow.Waiting> waitingRequest(String workspace, String path) throws RepositoryException {
+        Optional<ApprovalWorkflow> workflow = workflows.get();
+        return workflow.isEmpty() ? Optional.empty() : workflow.get().waiting(workspace, systemNode(workspace, path).getIdentifier());
+    }
+
+    /** The engine's refusal while a request waits (log, API); the dialogs show their own translated text. */
+    public static String waitingMessage(ApprovalWorkflow.Waiting waiting) {
+        StringBuilder text = new StringBuilder("A request to publish or unpublish this item is pending approval");
+        if (waiting.requestor() != null || waiting.since() != null) {
+            List<String> parts = new ArrayList<>();
+            if (waiting.requestor() != null) {
+                parts.add("sent by " + waiting.requestor());
+            }
+            if (waiting.since() != null) {
+                parts.add((waiting.requestor() != null ? "" : "sent ") + new SimpleDateFormat("yyyy-MM-dd HH:mm").format(waiting.since()));
+            }
+            text.append(" (").append(String.join(", ", parts)).append(")");
+        }
+        return text.append(".\nOnly one request at a time is allowed for an item. Wait until it has been approved or rejected before sending another one.").toString();
+    }
+
+    private PublicationResult publish(String workspace, String path, Collection<Locale> locales, String comment, boolean request)
+            throws RepositoryException {
         Node node = systemNode(workspace, path);
         try (NodeLocks.Held lock = locks.lock(workspace, node.getIdentifier())) {
             node.getSession().refresh(false);
+            ApprovalWorkflow workflow = workflowFor(node, request);
             Inspection inspection = inspector.inspect(node);
+            refuseIfExcluded(node);
             refuseIf(refusals.ofNode(inspection, true));
             Set<String> picked = codes(node, locales);
             refuseIf(refusals.ofPublication(inspection, picked));
@@ -100,7 +198,11 @@ public class NodePublisherByLocale {
             PublicationStamp stamp = stamp(node, node, inspection, merged, notPublished);
             String version = writer.write(new MergedVersionWriter.Request(node, merged, node, base.root(), userName(),
                     versionComment("Published by locale", picked, notPublished, comment), stamp.toJson()));
-            publishVersion(node, version);
+            if (request) {
+                launch(workflow, ApprovalWorkflow.Kind.PUBLISH, node, version, picked, comment);
+                return new PublicationResult(Outcome.REQUESTED, path, version, picked, notPublished, Map.of(), false, first);
+            }
+            publishVersion(node, version, userName(), null);
 
             PublicationStamp written = afterPublication(node, version);
             log.info("Published {}:{} by locale {} as version {}; not published {}", workspace, path, picked, version, notPublished);
@@ -109,22 +211,23 @@ public class NodePublisherByLocale {
         }
     }
 
-    /**
-     * Picking the default locale unpublishes the whole node with Magnolia's Unpublish. Otherwise the content online is
-     * published again, with the picked locales not published.
-     *
-     * @throws PublishByLocaleException when refused; nothing was written then
-     */
-    public PublicationResult unpublish(String workspace, String path, Collection<Locale> locales, String comment) throws RepositoryException {
+    private PublicationResult unpublish(String workspace, String path, Collection<Locale> locales, String comment, boolean request)
+            throws RepositoryException {
         Node node = systemNode(workspace, path);
         try (NodeLocks.Held lock = locks.lock(workspace, node.getIdentifier())) {
             node.getSession().refresh(false);
+            ApprovalWorkflow workflow = workflowFor(node, request);
             Inspection inspection = inspector.inspect(node);
+            refuseIfExcluded(node);
             refuseIf(refusals.ofNode(inspection, false));
             Set<String> picked = codes(node, locales);
             refuseIf(refusals.ofUnpublication(inspection, picked));
             if (picked.contains(inspection.suffixes().defaultLocale())) {
-                runCommand("unpublish", node, null);
+                if (request) {
+                    launch(workflow, ApprovalWorkflow.Kind.UNPUBLISH_ALL, node, null, picked, comment);
+                    return new PublicationResult(Outcome.REQUESTED, path, null, picked, Set.of(), Map.of(), false, false);
+                }
+                runCommand("unpublish", node, null, userName(), null);
                 return new PublicationResult(Outcome.UNPUBLISHED, node.getPath(), null, picked, Set.of(), Map.of(), false, false);
             }
             PublishedBase base = inspection.base();
@@ -140,12 +243,54 @@ public class NodePublisherByLocale {
             PublicationStamp stamp = stamp(node, base.root(), inspection, merged, notPublished);
             String version = writer.write(new MergedVersionWriter.Request(node, merged, base.root(), base.root(), userName(),
                     versionComment("Unpublished by locale", picked, notPublished, comment), stamp.toJson()));
-            publishVersion(node, version);
+            if (request) {
+                launch(workflow, ApprovalWorkflow.Kind.UNPUBLISH, node, version, picked, comment);
+                return new PublicationResult(Outcome.REQUESTED, path, version, picked, notPublished, Map.of(), false, false);
+            }
+            publishVersion(node, version, userName(), null);
 
             PublicationStamp written = afterPublication(node, version);
             log.info("Unpublished {}:{} by locale {} as version {}; not published {}", workspace, path, picked, version, notPublished);
             return new PublicationResult(Outcome.HIDDEN, node.getPath(), version, picked, notPublished, written.locales(),
                     written.anyBehind(), false);
+        }
+    }
+
+    // Refuses while a request waits on the node. For a request: the workflow, after checking the user may use it; at once: null
+    private ApprovalWorkflow workflowFor(Node node, boolean request) throws RepositoryException {
+        String workspace = node.getSession().getWorkspace().getName();
+        Optional<ApprovalWorkflow> workflow = workflows.get();
+        if (workflow.isEmpty()) {
+            if (request) {
+                throw new PublishByLocaleException("Magnolia's approval workflow is not available on this instance.");
+            }
+            return null;
+        }
+        if (request) {
+            refuseIf(workflow.get().refusal(workspace, node.getPath()));
+        }
+        Optional<ApprovalWorkflow.Waiting> waiting = workflow.get().waiting(workspace, node.getIdentifier());
+        if (waiting.isPresent()) {
+            throw new PublishByLocaleException(waitingMessage(waiting.get()));
+        }
+        return request ? workflow.get() : null;
+    }
+
+    // starting the workflow releases the JCR sessions of the system context: the node must not be used afterwards
+    private void launch(ApprovalWorkflow workflow, ApprovalWorkflow.Kind kind, Node node, String version, Set<String> picked,
+            String comment) throws RepositoryException {
+        String what = (kind == ApprovalWorkflow.Kind.PUBLISH ? "Publish by locale: " : "Unpublish by locale: ") + String.join(", ", picked)
+                + (kind == ApprovalWorkflow.Kind.UNPUBLISH_ALL ? " (default language: the whole item is unpublished)" : "");
+        String text = comment == null || comment.isBlank() ? what : what + " | " + comment;
+        workflow.launch(new ApprovalWorkflow.Request(kind, node.getSession().getWorkspace().getName(), node.getIdentifier(),
+                node.getPath(), version, userName(), text, new ArrayList<>(picked)));
+        log.info("{} of {} requested (version {})", kind, node.getPath(), version);
+    }
+
+    private void refuseIfExcluded(Node node) {
+        String type = excluded.of(node);
+        if (type != null) {
+            throw new PublishByLocaleException("Publication by locale is switched off for this kind of item (" + type + ").");
         }
     }
 
@@ -193,10 +338,10 @@ public class NodePublisherByLocale {
         return stamp;
     }
 
-    private void publishVersion(Node node, String version) throws RepositoryException {
+    private void publishVersion(Node node, String version, String userName, Map<String, Object> requestData) throws RepositoryException {
         String command = commandsManager.getCommand(CommandsManager.DEFAULT_CATALOG, DX_PUBLICATION_COMMAND) != null
                 ? DX_PUBLICATION_COMMAND : "publish";
-        runCommand(command, node, version);
+        runCommand(command, node, version, userName, requestData);
         node.getSession().refresh(false);
         String published = NodeTypes.Activatable.getLastActivatedVersion(node);
         if (!version.equals(published)) {
@@ -205,12 +350,16 @@ public class NodePublisherByLocale {
         }
     }
 
-    private void runCommand(String command, Node node, String version) throws RepositoryException {
+    private void runCommand(String command, Node node, String version, String userName, Map<String, Object> requestData)
+            throws RepositoryException {
         Map<String, Object> params = new LinkedHashMap<>();
+        if (requestData != null) {
+            params.putAll(requestData);
+        }
         params.put(Context.ATTRIBUTE_REPOSITORY, node.getSession().getWorkspace().getName());
         params.put(Context.ATTRIBUTE_PATH, node.getPath());
         params.put(Context.ATTRIBUTE_UUID, node.getIdentifier());
-        params.put(Context.ATTRIBUTE_USERNAME, userName());
+        params.put(Context.ATTRIBUTE_USERNAME, userName != null ? userName : userName());
         if (version != null) {
             params.put(Context.ATTRIBUTE_VERSION, version);
         }

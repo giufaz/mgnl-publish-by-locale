@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Command run by Magnolia's approval workflow when a request by locale is approved (ApprovedPublicationCommand).
+     It uses no class of the workflow module: on an instance without workflow it is registered and never called. -->
+<sv:node sv:name="commands" xmlns:sv="http://www.jcp.org/jcr/sv/1.0">
+  <sv:property sv:name="jcr:primaryType" sv:type="Name">
+    <sv:value>mgnl:content</sv:value>
+  </sv:property>
+  <sv:node sv:name="publish-by-locale">
+    <sv:property sv:name="jcr:primaryType" sv:type="Name">
+      <sv:value>mgnl:content</sv:value>
+    </sv:property>
+    <sv:node sv:name="publishApproved">
+      <sv:property sv:name="jcr:primaryType" sv:type="Name">
+        <sv:value>mgnl:contentNode</sv:value>
+      </sv:property>
+      <sv:property sv:name="class" sv:type="String">
+        <sv:value>com.giufaz.magnolia.localepublishing.workflow.ApprovedPublicationCommand</sv:value>
+      </sv:property>
+    </sv:node>
+  </sv:node>
+</sv:node>

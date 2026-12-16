@@ -1,0 +1,7 @@
+# The demo turns the module on for its content app "items" and for the Pages app: the module adds the two actions itself
+apps:
+  items:
+    nodeTypes: [pbld:item]
+  pages-app:
+    enabled: true
+    nodeTypes: [mgnl:page]

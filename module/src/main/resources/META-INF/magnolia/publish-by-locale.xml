@@ -4,6 +4,7 @@
   <name>publish-by-locale</name>
   <displayName>Publish by Locale</displayName>
   <description>Publish the translations of a page or content item one language at a time.</description>
+  <class>com.giufaz.magnolia.localepublishing.PublishByLocaleModule</class>
   <version>0.2.0-SNAPSHOT</version>
   <components>
     <id>main</id>
@@ -57,6 +58,31 @@
       <implementation>com.giufaz.magnolia.localepublishing.publication.NodePublisherByLocale</implementation>
       <scope>singleton</scope>
     </component>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.config.ExcludedNodeTypes</type>
+      <implementation>com.giufaz.magnolia.localepublishing.config.ExcludedNodeTypes</implementation>
+      <scope>singleton</scope>
+    </component>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.workflow.ApprovalWorkflows</type>
+      <implementation>com.giufaz.magnolia.localepublishing.workflow.ApprovalWorkflows</implementation>
+      <scope>singleton</scope>
+    </component>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.workflow.PublicationModes</type>
+      <implementation>com.giufaz.magnolia.localepublishing.workflow.PublicationModes</implementation>
+      <scope>singleton</scope>
+    </component>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.column.LocaleColumnService</type>
+      <implementation>com.giufaz.magnolia.localepublishing.column.LocaleColumnService</implementation>
+      <scope>singleton</scope>
+    </component>
+    <component>
+      <type>com.giufaz.magnolia.localepublishing.ui.activation.AppActivation</type>
+      <implementation>com.giufaz.magnolia.localepublishing.ui.activation.AppActivation</implementation>
+      <scope>singleton</scope>
+    </component>
   </components>
 
   <dependencies>
@@ -69,6 +95,19 @@
     </dependency>
     <dependency>
       <name>publishing-core</name>
+    </dependency>
+    <!-- after ui-framework-jcr, which binds the app registry to its configuration source -->
+    <dependency>
+      <name>ui-framework-jcr</name>
+    </dependency>
+    <!-- DX Core only, optional: the approval workflow; never required -->
+    <dependency>
+      <name>workflow</name>
+      <optional>true</optional>
+    </dependency>
+    <dependency>
+      <name>workflow-jbpm</name>
+      <optional>true</optional>
     </dependency>
   </dependencies>
 </module>

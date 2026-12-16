@@ -1,0 +1,29 @@
+# "Publish by locale": opened by the browser action PublishByLocaleActionDefinition on the selected node
+label: publish-by-locale.publishDialog.label
+form:
+  properties:
+    locales:
+      class: com.giufaz.magnolia.localepublishing.ui.LocaleSelectionFieldDefinition
+      operation: publish
+      label: publish-by-locale.dialog.locales.label
+    comment:                             # for the approver; shown only where the app publishes through the approval workflow
+      class: com.giufaz.magnolia.localepublishing.ui.RequestCommentFieldDefinition
+      label: publish-by-locale.dialog.comment.label
+actions:
+  commit:
+    label: publish-by-locale.publishDialog.commit
+    class: com.giufaz.magnolia.localepublishing.ui.LocalePublicationActionDefinition
+    operation: publish
+    availability:
+      rules:
+        noWaitingRequest:                  # a request waits for approval: button disabled, message in the field
+          class: com.giufaz.magnolia.localepublishing.ui.NoWaitingRequestRuleDefinition
+  cancel:
+    label: publish-by-locale.dialog.cancel
+    class: info.magnolia.ui.contentapp.action.CloseActionDefinition
+footerLayout:
+  $type: defaultEditorActionLayout
+  primaryActions:
+    commit: commit
+  secondaryActions:
+    cancel: cancel

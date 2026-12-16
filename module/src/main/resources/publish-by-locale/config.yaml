@@ -1,0 +1,22 @@
+# Module config: the apps that get the actions "Publish by locale" and "Unpublish by locale" and the column "Language status"
+# (the state of each language). Nothing is active by default.
+# Change it with a decoration: <your-module>/decorations/publish-by-locale/config.yaml
+#
+# Per app (the key is the app name): nodeTypes (required: the node types that get the two actions in that app),
+# enabled (default true; false = the app is left as it is).
+# Approval workflow (DX Core): no setting. The two actions do as Magnolia's own Publish action of the app does.
+# excludedNodeTypes (default: none): node types, primary types or mixins, whose nodes never get publication by locale,
+# in any app. The two actions are disabled on them and the engine refuses. Example: excludedNodeTypes: [my:mixin]
+# stateCache.maxIdleDays (default 14): the column keeps the states it has computed in memory; an entry that was not read
+# for this many days is dropped. 0 = nothing is kept. A change applies without a restart.
+excludedNodeTypes: []
+stateCache:
+  maxIdleDays: 14
+apps:
+  # Preset for the Pages app, off: turn it on with apps.pages-app.enabled: true
+  pages-app:
+    enabled: false
+    nodeTypes: [mgnl:page]
+
+# The class that talks to Magnolia's approval workflow, by name: loaded only where the workflow module is installed
+approvalWorkflowClass: com.giufaz.magnolia.localepublishing.workflow.enterprise.MagnoliaApprovalWorkflow

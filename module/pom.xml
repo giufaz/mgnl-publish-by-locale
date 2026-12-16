@@ -41,6 +41,23 @@
       <artifactId>magnolia-rest-integration</artifactId>
       <scope>provided</scope>
     </dependency>
+    <!-- the actions, the dialogs and the column -->
+    <dependency>
+      <groupId>info.magnolia.ui</groupId>
+      <artifactId>magnolia-ui-framework</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>info.magnolia.ui</groupId>
+      <artifactId>magnolia-ui-framework-jcr</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <!-- the tasks of the approval workflow; Community Edition. The workflow module itself is used by name only -->
+    <dependency>
+      <groupId>info.magnolia.task</groupId>
+      <artifactId>magnolia-task-management</artifactId>
+      <scope>provided</scope>
+    </dependency>
     <dependency>
       <groupId>info.magnolia</groupId>
       <artifactId>magnolia-core</artifactId>

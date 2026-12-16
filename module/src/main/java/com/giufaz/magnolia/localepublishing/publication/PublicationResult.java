@@ -18,6 +18,8 @@ public record PublicationResult(Outcome outcome, String path, String version, Se
 
     public enum Outcome {
         PUBLISHED,
+        /** Sent to the approval workflow: the version is written, published at approval; statuses are empty. */
+        REQUESTED,
         /** Unpublication by locale: the locales are hidden, the content is as it was online. */
         HIDDEN,
         /** The default locale was picked in an unpublication: Magnolia's Unpublish of the whole node. */
