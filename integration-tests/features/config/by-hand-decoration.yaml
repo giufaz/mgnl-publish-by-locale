@@ -1,0 +1,51 @@
+# The two actions and the column added by hand to an app with a YAML decoration ($type aliases), as a project may do
+# without the module config (config.feature). The buttons go first in the group "addActions" of the item section, where
+# the module would not put them; "Publish by locale" and the column get labels of their own.
+subApps:
+  browser:
+    actions:
+      publishByLocale:
+        $type: publishByLocaleAction
+        label: By hand
+        availability:
+          writePermissionRequired: true
+          nodeTypes: [pbld:item]
+          rules:
+            notDeleted:
+              $type: jcrIsDeletedRule
+              negate: true
+            isPublishable:
+              $type: jcrPublishableRule
+            siteLanguages:
+              $type: publishByLocaleSiteLanguagesRule
+      unpublishByLocale:
+        $type: unpublishByLocaleAction
+        availability:
+          writePermissionRequired: true
+          nodeTypes: [pbld:item]
+          rules:
+            notDeleted:
+              $type: jcrIsDeletedRule
+              negate: true
+            isPublished:
+              $type: jcrPublishedRule
+            siteLanguages:
+              $type: publishByLocaleSiteLanguagesRule
+    actionbar:
+      sections:
+        item:
+          groups:
+            - name: addActions
+              items:
+                - name: publishByLocale
+                - name: unpublishByLocale
+    # The column under a name of its own, wider than the module makes it
+    workbench:
+      contentViews:
+        tree:
+          columns:
+            langs:
+              $type: localeStatusColumn
+              nodeTypes: [pbld:item]
+              width: 220
+              label: Translations

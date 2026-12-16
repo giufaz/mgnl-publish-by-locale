@@ -1,0 +1,58 @@
+# Hand-written app on the demo items without any publication action (config.feature): groups and items as maps.
+# LABEL is replaced by the scenario.
+class: info.magnolia.ui.contentapp.configuration.ContentAppDescriptor
+appClass: info.magnolia.ui.framework.app.BaseApp
+label: LABEL
+icon: icon-app
+datasource:
+  $type: jcrDatasource
+  workspace: pblitems
+  allowedNodeTypes:
+    - mgnl:folder
+    - pbld:item
+subApps:
+  browser:
+    class: info.magnolia.ui.contentapp.configuration.BrowserDescriptor
+    actions:
+      rename:
+        icon: icon-edit
+        $type: openDialogAction
+        dialogId: ui-framework-jcr:rename
+        availability:
+          writePermissionRequired: true
+      export:
+        icon: icon-export
+        $type: exportAction
+        format: YAML
+    actionbar:
+      sections:
+        - name: item
+          availability:
+            nodeTypes: [pbld:item]
+          groups:
+            editActions:
+              items:
+                rename: {}
+            exportActions:
+              items:
+                export: {}
+        - name: folder
+          availability:
+            nodeTypes: [mgnl:folder]
+          groups:
+            editActions:
+              items:
+                rename: {}
+    workbench:
+      contentViews:
+        - name: tree
+          $type: treeView
+          columns:
+            - name: jcrName
+              $type: jcrTitleColumn
+              expandRatio: 2
+            - name: jcrPublishingStatus
+              $type: statusColumn
+permissions:
+  roles:
+    superuser: superuser

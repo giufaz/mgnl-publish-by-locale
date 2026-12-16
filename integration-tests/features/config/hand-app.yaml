@@ -1,0 +1,88 @@
+# Hand-written app on the demo items (config.feature): sections, groups and items as lists (- name:), Magnolia's publish
+# and unpublish actions under names of their own. LABEL is replaced by the scenario.
+class: info.magnolia.ui.contentapp.configuration.ContentAppDescriptor
+appClass: info.magnolia.ui.framework.app.BaseApp
+label: LABEL
+icon: icon-app
+datasource:
+  $type: jcrDatasource
+  workspace: pblitems
+  allowedNodeTypes:
+    - mgnl:folder
+    - pbld:item
+subApps:
+  browser:
+    class: info.magnolia.ui.contentapp.configuration.BrowserDescriptor
+    actions:
+      rename:
+        icon: icon-edit
+        $type: openDialogAction
+        dialogId: ui-framework-jcr:rename
+        availability:
+          writePermissionRequired: true
+      goLive:
+        label: Go live
+        icon: icon-publish
+        $type: jcrCommandAction
+        catalog: versioned
+        command: publish
+        availability:
+          writePermissionRequired: true
+          rules:
+            - name: notDeleted
+              $type: jcrIsDeletedRule
+              negate: true
+      takeDown:
+        label: Take down
+        icon: icon-unpublish
+        $type: jcrCommandAction
+        command: unpublish
+        availability:
+          writePermissionRequired: true
+      export:
+        icon: icon-export
+        $type: exportAction
+        format: YAML
+    actionbar:
+      sections:
+        - name: deleted
+          availability:
+            rules:
+              - name: isDeleted
+                $type: jcrIsDeletedRule
+          groups:
+            - name: live
+              items:
+                - name: takeDown
+        - name: item
+          availability:
+            nodeTypes: [pbld:item]
+          groups:
+            - name: edit
+              items:
+                - name: rename
+            - name: live
+              items:
+                - name: goLive
+                - name: takeDown
+                - name: export
+        - name: folder
+          availability:
+            nodeTypes: [mgnl:folder]
+          groups:
+            - name: edit
+              items:
+                - name: rename
+    workbench:
+      contentViews:
+        - name: tree
+          $type: treeView
+          columns:
+            - name: jcrName
+              $type: jcrTitleColumn
+              expandRatio: 2
+            - name: jcrPublishingStatus
+              $type: statusColumn
+permissions:
+  roles:
+    superuser: superuser

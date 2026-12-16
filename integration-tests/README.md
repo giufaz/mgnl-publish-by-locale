@@ -16,6 +16,6 @@ Needs Docker only: Maven runs in Docker when it is not installed. One Magnolia a
 |---|---|
 | `run.sh` | The whole run; options and environment variables in its header |
 | `env/` | Docker Compose, the Magnolia image (the webapp comes from Magnolia's public Nexus), the container's start script, the Karate image, Maven in Docker |
-| `features/` | The scenarios. `lib.groovy` is the library of calls the scenarios run inside Magnolia through the demo's test driver (`driver.feature`); `ui/admincentral.js` holds the steps in the AdminCentral |
+| `features/` | The scenarios. `lib.groovy` is the library of calls the scenarios run inside Magnolia through the demo's test driver (`driver.feature`); `ui/admincentral.js` holds the steps in the AdminCentral; `config/` the app definitions the config scenarios write at runtime |
 | `warmup/` | Opens the AdminCentral once before the scenarios: a Magnolia that has just started is slow |
 | `reports/` | Karate's report of each run (`latest` = the last one); not in git |
