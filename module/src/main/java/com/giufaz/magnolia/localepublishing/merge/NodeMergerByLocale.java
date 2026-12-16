@@ -14,12 +14,15 @@ import com.giufaz.magnolia.localepublishing.model.MergedNode;
 import com.giufaz.magnolia.localepublishing.model.MergedNode.Side;
 import com.giufaz.magnolia.localepublishing.model.MergedNode.MergedLeaf;
 
+import jakarta.inject.Singleton;
+
 /**
  * Merges the author node with the published one: picked locales' leaves come
  * from the author, the others stay published.
  * Branches always come from the author, matched by id, to replicate structure
  * changes (add, move, rename, reorder).
  */
+@Singleton
 public class NodeMergerByLocale {
 
     /**

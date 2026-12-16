@@ -14,6 +14,8 @@ import com.giufaz.magnolia.localepublishing.jcr.version.MergedVersionWriter
 import com.giufaz.magnolia.localepublishing.jcr.PublicationScope
 import com.giufaz.magnolia.localepublishing.locale.SiteLocales
 import com.giufaz.magnolia.localepublishing.merge.NodeMergerByLocale
+import com.giufaz.magnolia.localepublishing.model.PublicationStamp
+import com.giufaz.magnolia.localepublishing.state.NodePublicationStampCalculator
 
 def jcr(String ws) { MgnlContext.getJCRSession(ws) }
 
@@ -184,4 +186,30 @@ def writeAgain(String ws, String path, String publishedVersion) {
 // The locales that publishing alone would change nothing, the version standing for what is online
 def upToDate(String ws, String path, String version) {
     new NodeMergerByLocale().upToDateLocales(branch(ws, path), versionBranch(ws, path, version), siteLocales(ws, path))
+}
+
+// Writes the version of a first publication of these locales with its stamp, as the engine will; then asks the stamp's
+// questions: does the stamp in the version describe the version, and does it describe the node (true until it is edited)?
+def writeStamped(String ws, String path, List locales) {
+    def node = Components.getComponent(SystemContext).getJCRSession(ws).getNode(path)
+    def calculator = Components.newInstance(NodePublicationStampCalculator)
+    def suffixes = Components.newInstance(SiteLocales).of(node)
+    def author = reader(node).read(node)
+    def merged = new NodeMergerByLocale().merge(author, null, locales as Set)
+    def notPublished = calculator.notPublishedAfterPublish(true, suffixes.siteLocales(), [] as Set, locales as Set)
+    def statuses = calculator.statusesOf(author, merged.toBranchNode(), suffixes.siteLocales(), notPublished, false)
+    def stamp = PublicationStamp.of(node.identifier, node.parent.identifier, node.name, NodeTypes.LastModified.getLastModified(node).toInstant(), statuses)
+    def request = new MergedVersionWriter.Request(node, merged, node, null, 'superuser', 'stamped', stamp.toJson())
+    def name = Components.newInstance(MergedVersionWriter).write(request)
+    def frozen = frozen(jcr(ws).getNode(path), name)
+    def written = PublicationStamp.parse(frozen.getProperty(ModuleProperties.STATE).string)
+    [name: name, statuses: written.locales(),
+     describesVersion: calculator.describes(written, frozen.getProperty('jcr:frozenUuid').string, NodeTypes.LastModified.getLastModified(frozen).toInstant()),
+     describesNode: calculator.describes(written, node.identifier, NodeTypes.LastModified.getLastModified(node).toInstant())]
+}
+
+def describesNode(String ws, String path, String version) {
+    def node = jcr(ws).getNode(path)
+    def stamp = PublicationStamp.parse(frozen(node, version).getProperty(ModuleProperties.STATE).string)
+    [describes: Components.newInstance(NodePublicationStampCalculator).describes(stamp, node.identifier, NodeTypes.LastModified.getLastModified(node).toInstant())]
 }
