@@ -282,9 +282,10 @@ public class NodePublisherByLocale {
         String what = (kind == ApprovalWorkflow.Kind.PUBLISH ? "Publish by locale: " : "Unpublish by locale: ") + String.join(", ", picked)
                 + (kind == ApprovalWorkflow.Kind.UNPUBLISH_ALL ? " (default language: the whole item is unpublished)" : "");
         String text = comment == null || comment.isBlank() ? what : what + " | " + comment;
+        String path = node.getPath();
         workflow.launch(new ApprovalWorkflow.Request(kind, node.getSession().getWorkspace().getName(), node.getIdentifier(),
-                node.getPath(), version, userName(), text, new ArrayList<>(picked)));
-        log.info("{} of {} requested (version {})", kind, node.getPath(), version);
+                path, version, userName(), text, new ArrayList<>(picked)));
+        log.info("{} of {} requested (version {})", kind, path, version);
     }
 
     private void refuseIfExcluded(Node node) {
