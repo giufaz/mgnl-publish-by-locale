@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!-- Source of how-it-works.png (the diagram in the README). Render it at 880px wide, scale 2. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How it works</title>
+<style>
+  :root { --ink: #1f2933; --soft: #52606d; --line: #9aa5b1; --panel: #f5f7fa; --border: #d9e2ec;
+          --accent: #0b7a5c; --accent-bg: #e3f6ef; --accent-border: #7fcfb4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 13px/1.4 "Liberation Sans", Arial, Helvetica, sans-serif; }
+  #diagram { width: 880px; padding: 18px; background: #fff; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px 16px; }
+  .panel h2 { margin: 0 0 14px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+  .panel h2 b { color: var(--ink); }
+  .row { display: grid; grid-template-columns: 1fr 46px 1fr 46px 1fr 46px 1.15fr; align-items: stretch; }
+  .box { position: relative; background: #fff; border: 1.5px solid var(--line); border-radius: 9px; padding: 10px 11px; }
+  .box.module { background: var(--accent-bg); border-color: var(--accent-border); }
+  .box h3 { margin: 0 0 4px; font-size: 13.5px; }
+  .box p { margin: 0; color: var(--soft); font-size: 12px; }
+  .box code, pre { font: 11.5px/1.45 "DejaVu Sans Mono", "Liberation Mono", monospace; }
+  .box code { color: var(--ink); white-space: nowrap; }
+  pre { margin: 4px 0 0; line-height: 1.2; color: var(--ink); }
+  pre .v { color: var(--accent); font-weight: bold; }
+  pre .o { color: var(--soft); }
+  .badge { position: absolute; top: -10px; right: -10px; width: 22px; height: 22px; border-radius: 50%;
+           background: var(--accent); color: #fff; font-weight: bold; font-size: 12.5px; line-height: 22px; text-align: center; }
+  .arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .arrow svg { display: block; }
+  .group { grid-column: 3 / span 3; display: grid; grid-template-columns: 1fr 46px 1fr; border: 1.5px dashed var(--line);
+           border-radius: 13px; padding: 9px; margin: -10.5px; position: relative; }
+  .group > span { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 0 8px; background: var(--panel); white-space: nowrap; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+  .between { display: grid; grid-template-columns: 1fr 46px 1fr 46px 1fr 46px 1.15fr; padding: 0 17px; height: 46px; }
+  .between .publish { grid-column: 7; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--soft); font-size: 12px; }
+  .legend { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--soft); font-size: 12px; }
+  .legend i { width: 14px; height: 14px; border-radius: 4px; background: var(--accent-bg); border: 1.5px solid var(--accent-border); }
+  .legend i.plain { background: #fff; border-color: var(--line); margin-left: 14px; }
+</style>
+</head>
+<body>
+<div id="diagram">
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <g id="right"><path d="M2 7h24M20 2l6 5-6 5" fill="none" stroke="#52606d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g id="left"><path d="M26 7H2M8 2L2 7l6 5" fill="none" stroke="#52606d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g id="down"><path d="M7 2v30M2 26l5 6 5-6" fill="none" stroke="#52606d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </defs>
+  </svg>
+
+  <div class="panel">
+    <h2><b>Author instance</b> · AdminCentral</h2>
+    <div class="row">
+      <div class="box module">
+        <h3>Module config</h3>
+        <p>Which apps and which item types get publication by locale.</p>
+      </div>
+      <div class="arrow"><svg width="24" height="14" viewBox="2 0 26 14"><use href="#right"/></svg></div>
+      <div class="box module"><span class="badge">2</span>
+        <h3>Decorated apps</h3>
+        <p>"Publish by locale", "Unpublish by locale" and the "Language status" column.</p>
+      </div>
+      <div class="arrow"><svg width="24" height="14" viewBox="2 0 26 14"><use href="#right"/></svg></div>
+      <div class="box">
+        <h3>Editor</h3>
+        <p>Publishes French only. English and German stay as online; Italian was never published.</p>
+      </div>
+      <div class="arrow"><svg width="24" height="14" viewBox="2 0 26 14"><use href="#right"/></svg></div>
+      <div class="box module"><span class="badge">1</span>
+        <h3>Merged version</h3>
+<pre>summer-sale
+├─ title      <span class="o">as online</span>
+├─ title_fr   <span class="v">from author</span>
+├─ title_de   <span class="o">as online</span>
+└─ mgnl:pbl-state
+   it: <span class="v">notPublished</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="between"><div class="publish"><svg width="14" height="34"><use href="#down"/></svg>publish the version</div></div>
+
+  <div class="panel">
+    <h2><b>Public instance</b> · Delivery API v2</h2>
+    <div class="row">
+      <div class="box">
+        <h3>Front end</h3>
+        <p><code>?lang=fr</code> gets the new French.<br><code>?lang=it</code> gets 404.</p>
+      </div>
+      <div class="arrow"><svg width="24" height="14" viewBox="2 0 26 14"><use href="#right"/></svg><svg width="24" height="14" viewBox="2 0 26 14"><use href="#left"/></svg></div>
+      <div class="group"><span>One request</span>
+        <div class="box">
+          <h3>Magnolia endpoint</h3>
+          <p>Finds the node, as it does without the module.</p>
+        </div>
+        <div class="arrow"><svg width="24" height="14" viewBox="2 0 26 14"><use href="#right"/></svg></div>
+        <div class="box module"><span class="badge">3</span>
+          <h3>Response filter</h3>
+          <p>A language the stamp lists as not published: 404, left out of lists.</p>
+        </div>
+      </div>
+      <div class="arrow"><svg width="24" height="14" viewBox="2 0 26 14"><use href="#left"/></svg></div>
+      <div class="box">
+        <h3>JCR (public)</h3>
+<pre>summer-sale
+├─ title, title_fr, title_de
+└─ mgnl:pbl-state
+   it: <span class="v">notPublished</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend"><i></i>added by the module<i class="plain"></i>Magnolia and your project, unchanged</div>
+</div>
+</body>
+</html>

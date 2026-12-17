@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- Source of architecture-stamp.png (docs/module-architecture.md). Render it at 880px wide, scale 2. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The stamp</title>
+<link rel="stylesheet" href="architecture.css">
+<style>
+  .note { margin-top: 12px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); gap: 16px; }
+  .note pre { margin: 0; font: 11.5px/1.45 "DejaVu Sans Mono", "Liberation Mono", monospace; color: var(--ink); }
+  .note .v { color: var(--accent); font-weight: bold; }
+</style>
+</head>
+<body>
+<div id="diagram">
+  <div class="panel">
+    <h2><b>The stamp</b> · one text, three places</h2>
+    <div class="row" style="grid-template-columns: minmax(0,1fr) 46px minmax(0,1.1fr) 46px minmax(0,1fr);">
+      <div class="box center">
+        <h3><span class="k">author</span> <code>summer-sale</code></h3>
+        <p><span class="k">property</span> <code class="v">mgnl:pbl-state</code></p>
+        <p>Written right after the publication. Asked: <b>are the statuses still exact?</b> The column and the dialogs use it.</p>
+      </div>
+      <div class="arrow"><svg width="24" height="14" viewBox="2 0 26 14"><path class="s" d="M26 7H2M8 2L2 7l6 5"/></svg></div>
+      <div class="box module center">
+        <h3><span class="k">version</span> <code>1.4</code></h3>
+        <p><span class="k">property</span> <code class="v">mgnl:pbl-state</code></p>
+        <p><b>The merged version.</b> The author's structure; the picked languages from the author, the others as online. The stamp is computed here.</p>
+      </div>
+      <div class="arrow"><svg width="24" height="14" viewBox="2 0 26 14"><path class="s" d="M2 7h24M20 2l6 5-6 5"/></svg></div>
+      <div class="box center">
+        <h3><span class="k">public</span> <code>summer-sale</code></h3>
+        <p><span class="k">property</span> <code class="v">mgnl:pbl-state</code></p>
+        <p>Arrives with the version. Asked: <b>which languages must not be served?</b> The Delivery filter uses it.</p>
+      </div>
+    </div>
+    <div class="note">
+      <div class="box module">
+<pre>{
+  "node": { "id": "…", "parent": "…",
+            "name": "summer-sale",
+            "modified": "2026-12-14T10:00:00Z" },
+  "locales": { "en": "published",
+               "fr": "published",
+               "it": "<span class="v">notPublished</span>" }
+}</pre>
+      </div>
+      <div class="box">
+        <p><b>Valid only on the node it describes:</b> same identifier and same <code>mgnl:lastModified</code>. A copy, an edit, an import or Magnolia's own Publish leave a stamp that no longer matches, and then every language is served.</p>
+        <p>No node type, mixin or workspace of its own: removing the module means removing this one property.</p>
+      </div>
+    </div>
+  </div>
+  <div class="legend"><i></i>added by the module<i class="plain"></i>Magnolia and your project, unchanged</div>
+</div>
+</body>
+</html>

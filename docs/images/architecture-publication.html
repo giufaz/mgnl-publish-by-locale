@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- Source of architecture-publication.png (docs/module-architecture.md). Render it at 880px wide, scale 2. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Publish by locale</title>
+<link rel="stylesheet" href="architecture.css">
+</head>
+<body>
+<div id="diagram">
+  <div class="panel">
+    <h2><b>Publish by locale</b> · now or through the approval workflow</h2>
+    <div class="row" style="grid-template-columns: minmax(0,.75fr) 46px minmax(0,1.2fr) 76px minmax(0,1.45fr);">
+      <div class="box start">
+        <span class="k">Editor</span>
+        <h3>Picks the languages</h3>
+      </div>
+      <div class="arrow"><svg width="24" height="14" viewBox="2 0 26 14"><path class="s" d="M2 7h24M20 2l6 5-6 5"/></svg></div>
+      <div class="ask">
+        <b>Does the app's Publish go through the approval workflow?</b>
+        <span>asked by<br><code>PublicationModes</code></span>
+      </div>
+      <div class="arrow"><svg width="76" height="220" viewBox="0 0 76 220"><path class="s" d="M2 110h22M24 53v114M24 53h48M66 48l6 5-6 5M24 167h48M66 162l6 5-6 5"/><text class="ans" x="34" y="45">no</text><text class="ans" x="33" y="159">yes</text></svg></div>
+      <div class="stack" style="height: 220px;">
+        <div class="box module big">
+          <h3>Published now</h3>
+          <ul><li>merged version written and published</li><li>stamp written on the author</li></ul>
+        </div>
+        <div class="box module big">
+          <h3>Request for approval</h3>
+          <ul><li>merged version written now: the content is fixed</li><li>published when the task is approved</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="legend"><i></i>added by the module<i class="plain"></i>Magnolia and your project, unchanged</div>
+</div>
+</body>
+</html>
